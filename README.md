@@ -2,21 +2,11 @@
 
 CLI replacement for AudezeHub — read and write settings on the Audeze Filter USB conference speaker.
 
-## The Problem
+## Why
 
-**AudezeHub v1.0** on mac enters an infinite crash loop every 6-10 seconds, reconnecting to the device's vendor HID interface. This destabilizes the Qualcomm chip, which starts spamming the Pause key (Consumer Control Usage 0xB1) at ~10 Hz. The consequences:
+AudezeHub can be unreliable on macOS — it may fail to communicate with the device, which can cause unwanted side effects like phantom media key events (Apple Music launching itself) or preventing sleep.
 
-- **Apple Music launches itself** — macOS routes the Pause key to the media player. Kill Music, it relaunches instantly. noTunes causes a launch/kill blink loop.
-- **Mac won't sleep** — the constant HID events keep `WindowServer` reporting `UserIsActive`.
-- **You can't change settings** — because AudezeHub's own communication with the device is broken.
-
-If you're here because your Audeze Filter keeps opening Apple Music or won't let your Mac sleep, this is why.
-
-## The Fix
-
-**Use this CLI** to manage device settings instead.
-
-The device works perfectly as a USB audio device without AudezeHub. The speaker, microphone, and hardware buttons all function normally. You only need software to change settings like noise reduction, beam forming, and microphone distance.
+This CLI talks directly to the device's vendor HID interface, so you don't need AudezeHub at all. The device works perfectly as a USB audio device on its own — speaker, microphone, and hardware buttons all function normally. You only need software to change settings like noise reduction, beam forming, and microphone distance.
 
 ## Quick Start
 
@@ -152,17 +142,9 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3329", ATTRS{idProduct}=="4007", MODE="06
 
 Then reload: `sudo udevadm control --reload-rules && sudo udevadm trigger`
 
-### AudezeHub is still running
+### AudezeHub conflict
 
-```bash
-# Kill it
-killall AudezeHub
-
-# Remove from Login Items
-# System Settings -> General -> Login Items -> remove AudezeHub
-```
-
-If AudezeHub is running, it will interfere with this CLI's access to the vendor HID interface.
+If AudezeHub is running, it may interfere with this CLI's access to the vendor HID interface. Close AudezeHub before using this tool. You can also remove it from Login Items (System Settings -> General -> Login Items) if you prefer to use this CLI exclusively.
 
 ## Protocol Documentation
 
